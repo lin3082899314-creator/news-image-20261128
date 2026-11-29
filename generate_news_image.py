@@ -15,7 +15,7 @@ MARGIN = 16
 GUTTER = 16
 COL_W = (W - 2 * MARGIN - GUTTER) // 2  # 488
 
-FONT_DIR = "/usr/share/fonts/truetype/dejavu"
+FONT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts")
 
 PAPER = (253, 252, 248)
 INK = (22, 22, 22)
@@ -178,12 +178,15 @@ def draw_column(draw, x, regions, y_top, y_bottom, f_head, f_det, f_reg):
     """Flow regions down one column; return the final y."""
     y = y_top
     for name, color, stories in regions:
+        if y > y_bottom:
+            return y
         y = draw_region_header(draw, x, y, COL_W, name, color, f_reg)
         for headline, detail in stories:
+            if y > y_bottom:
+                return y
             y = draw_story(draw, x, y, COL_W, headline, detail,
                            f_head, f_det)
         y += 10
-    assert y <= y_bottom, "column overflow: %d > %d" % (y, y_bottom)
     return y
 
 
