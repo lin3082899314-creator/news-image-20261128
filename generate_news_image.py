@@ -134,7 +134,17 @@ FOOTER = ("Sources: The Hindu \u00b7 Dawn \u00b7 NDTV \u00b7 Reuters \u00b7 AP \
 
 
 def font(name, size):
-    return ImageFont.truetype(os.path.join(FONT_DIR, name), size)
+    try:
+        return ImageFont.truetype(os.path.join(FONT_DIR, name), size)
+    except OSError:
+        # Bundled font unreadable in this environment: fall back to
+        # Pillow's built-in font so we still emit a real image instead
+        # of failing. The normal path never takes this branch, so the
+        # output bytes are unchanged there.
+        try:
+            return ImageFont.load_default(size=size)
+        except TypeError:  # Pillow < 10.1: load_default takes no size
+            return ImageFont.load_default()
 
 
 def wrap(draw, text, fnt, width):
